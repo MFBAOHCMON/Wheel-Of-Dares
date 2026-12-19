@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+
+<html >
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content=" width=device-width, initial-scale=1.0" />
+<title>Dare Wheel lol</title>
+ <style>
+  body {
+   margin: 0;
+   background: #f2e8cf;
+   font-family: "Comic Sans MS", "Chalkboard SE", cursive;
+   color: #1a1a1a;
+   overflow-x: hidden;
+  }
+
+  .top {
+   padding: 18px 16px 0 16px;
+   transform: rotate(-1deg);
+  }
+
+  h1 {
+  font-size: 38px;
+  margin: 0;
+  line-height: 0.9;
+ }
+
+ h1 span {
+   background: #ffde59;
+   padding: 2px 8px;
+   display: inline-block;
+   transform: rotate(2deg);
+  }
+
+  p {
+   margin: 8px 0 0 0;
+   font-size: 15px;
+  }
+
+  .wrap {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   padding: 10px;
+  }
+
+  .wheelBox {
+   position: relative;
+   width: 320px;
+   height: 320px;
+   margin-top: 14px;
+  }
+
+  canvas {
+   width: 100%;
+   height: 100%;
+   transform: rotate(-1.5deg);
+   filter: drop-shadow(3px 4px 0 #000);
+  }
+
+  .pointer {
+   position: absolute;
+   top: -8px;
+   left: 50%;
+   transform: translateX(-50%);
+   font-size: 34px;
+   z-index: 2;
+  }
+
+  button {
+   font-family: inherit;
+   cursor: pointer;
+  }
+
+  .spinBtn {
+   margin-top: 16px;
+   background: #ff3b30;
+   color: white;
+   border: 3px solid #000;
+   box-shadow: 4px 4px 0 #000;
+   font-size: 22px;
+   padding: 12px 34px;
+   border-radius: 12px;
+   transform: rotate(-1deg);
+  }
+
+  .spinBtn:active {
+   transform: translate(2px, 2px) rotate(-1deg);
+   box-shadow: 2px 2px 0 #000;
+  }
+  
+  .spinBtn:disabled {
+   opacity: 0.6;
+  }
+
+  .result {
+   width: 92%;
+   max-width: 420px;
+   min-height: 90px;
+   background: white;
+   border: 3px solid #000;
+   border-radius: 8px;
+   margin-top: 18px;
+   padding: 14px;
+   transform: rotate(1deg);
+   box-shadow: 4px 4px 0 #000;
+   text-align: center;
+  }
+
+  .result small {
+   font-size: 12px;
+   letter-spacing: 1px;
+  }
+
+  .result div {
+   font-size: 24px;
+   margin-top: 6px;
+   line-height: 1.1;
+  }
+
+  .controls {
+   width: 92%;
+   max-width: 420px;
+   margin-top: 16px;
+   display: flex;
+   gap: 8px;
+  }
+
+  input {
+   flex: 1;
+   font-family: inherit;
+   font-size: 16px;
+   padding: 10px;
+   border: 3px solid #000;
+   border-radius: 8px;
+   background: #fff;
+  }
+
+  .addBtn {
+   background: #1a1a1a;
+   color: #fff;
+   border: 3px solid #000;
+   border-radius: 8px;
+   padding: 10px 16px;
+   font-size: 16px;
+  }
+
+  .list {
+   width: 92%;
+   max-width: 420px;
+   margin: 14px 0 30px 0;
+  }
+
+  .list div {
+   background: #fff9c4;
+   border: 2px solid #000;
+   padding: 8px 10px;
+   margin-bottom: 6px;
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+   font-size: 15px;
+  }
+
+  .list div:nth-child(even) {
+   transform: rotate(-0.5deg);
+  }
+
+  .list div:nth-child(odd) {
+   transform: rotate(0.5deg);
+  }
+
+  .del {
+   background: none;
+   border: none;
+   font-size: 18px;
+  }
+
+  .footer {
+   text-align: center;
+   font-size: 12px;
+   padding-bottom: 20px;
+   opacity: 0.6;
+  }
+ </style>
+</head>
+<body>
+ <div class="top">
+  <h1>DARE WHEEL<br /><span>do it coward</span></h1>
+  <h1>
+  <p>spin it. no backing out. house rules: u skip = u do 2 dares.</p>
+ </div>
+ <div class="wrap">
+   <div class="wheelBox">
+   <div class="pointer">▼</div>
+   <canvas id="wheel" width="640" height="640"></canvas>
+   </div>
+  <button class="spinBtn" id="spinBtn">SPIN !!</button>
+  <div class="result">
+   <small>YOUR DARE IS...</small>
+   <div id="dareText">spin first lol</div>
+  </div>
+ </div>
+ <div class="controls">
+ <input id="newDare" placeholder="add ur own dare..."/>
+ <button class="addBtn" id="addBtn">Add</button>
+ </div>
+ <div class="list" id="list"></div>
+ <div class="" footer">made at 2am for no reason</div>
+ <script>
+  let dares = [
+   "Text your crush 'hey'",
+   "Do 10 pushups rn",
+   "Let someone pick ur wallpaper",
+   "Sing the chorus out loud",
+   "Do your best animal impression",
+   "Call someone and say 'i know'",
+   "Eat a spoon of hot sauce",
+   "Do a TikTok dance no music"
+  ]
+
+  let canvas = document.getElementById("wheel")
+  let ctx = canvas.getContext("2d")
+  let angle = 0
+  let spinning = false
+
+  let colors = [
+   "#ffde59",
+   "#ff8a5c",
+   "#7bdff2",
+   "#b2f2bb",
+   "#f7a8b8",
+   "#c5a3ff",
+   "#ffde59",
+   "#ff8a5c"
+  ]
+
+  function drawWheel() {
+   let n = dares.length
+
+   ctx.clearRect(0, 0, 640, 640)
+
+   for (let i = 0; i < n; i++) {
+    let start = angle + (i * Math.PI * 2 / n)
+    let end = start + Math.PI * 2 / n
+
+    ctx.beginPath()
+    ctx.moveTo(320, 320)
+    ctx.arc(320, 320, 310, start, end)
+    ctx.closePath()
+    ctx.fillStyle = colors[i % colors.length]
+    ctx.fill()
+    ctx.lineWidth = 4
+    ctx.strokeStyle = "#000"
+    ctx.stroke()
+
+    ctx.save()
+    ctx.translate(320, 320)
+    ctx.rotate(start + Math.PI / n)
+    ctx.fillStyle = "#000"
+    ctx.font = "bold 22px Comic Sans MS"
+    ctx.textAlign = "right"
+
+    let label = dares[i]
+
+    if (label.length > 22) {
+     label = label.slice(0, 21) + "..."
+    }
+
+    ctx.fillText(label, 290, 8)
+    ctx.restore()
+   }
+
+   ctx.beginPath();
+   ctx.arc(320, 320, 42, 0, Math.PI * 2)
+   ctx.fillStyle = "#fff"
+   ctx.fill()
+   ctx.lineWidth = 4
+   ctx.stroke()
+   ctx.fillStyle = "#000"
+   ctx.font = "bold 20px Comic Sans MS"
+   ctx.textAlign = "center"
+   ctx.fillText("GO", 320, 327)
+  }
+
+  function renderList() {
+   let list = document.getElementById("list")
+
+   list.innerHTML = ""
+
+   dares.forEach((d, i) => {
+    let row = document.createElement("div")
+    let s = document.createElement("span")
+
+    s.textContent = (i + 1) + ". " + d
+
+    let b = document.createElement("button")
+
+    b.textContent = "x"
+    b.className = "del"
+
+    b.onclick = () => {
+     dares.splice(i, 1)
+     drawWheel()
+     renderList()
+    }
+
+    row.appendChild(s)
+    row.appendChild(b)
+    list.appendChild(row)
+   })
+  }
+
+  document.getElementById("spinBtn").onclick = () => {
+   if (spinning || dares.length === 0) return
+
+   spinning = true
+   document.getElementById("spinBtn").disabled = true
+
+   let target = angle + Math.PI * 8 + Math.random() * Math.PI * 2
+   let startAngle = angle
+   let startTime = Date.now()
+   let duration = 3200
+
+   function tick() {
+    let t = (Date.now() - startTime) / duration
+
+    if (t >= 1) {
+     angle = target % (Math.PI * 2)
+
+     drawWheel()
+
+     let n = dares.length;
+     let pointerAngle = (Math.PI * 1.5 - angle + Math.PI * 2 * 10) % (Math.PI * 2)
+     let idx = Math.floor(pointerAngle / (Math.PI * 2 / n)) % n
+
+     document.getElementById("dareText").textContent = dares[idx]
+
+     spinning = false
+     document.getElementById("spinBtn").disabled = false
+
+    return
+   }
+
+   let ease = 1 - Math.pow(1 - t, 3)
+
+   angle = startAngle + (target - startAngle) * ease
+
+   drawWheel();
+   requestAnimationFrame(tick)
+  }
+
+   tick()
+  }
+
+  document.getElementById("addBtn").onclick = () => {
+   let inp = document.getElementById("newDare")
+   let v = inp.value.trim()
+
+   if (!v) return
+
+   dares.push(v)
+   inp.value = ""
+
+   drawWheel()
+   renderList()
+  }
+
+  document.getElementById("newDare").addEventListener("keydown", (e) => {
+   if (e.key === "Enter") {
+    document.getElementById("addBtn").click();
+   }
+  })
+
+  drawWheel();
+  renderList();
+ </script>
+</body>
+</html>
