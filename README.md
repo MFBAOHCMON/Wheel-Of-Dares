@@ -25,3 +25,7 @@ A wheel of dares, as the name suggests.
 1. Clone the repo:
 ```bash 
 git clone https://github.com/MFBAOHCMON/Wheel-Of-Dares
+```
+
+## AI Declaration
+- Used AI to generate placeholder dares
