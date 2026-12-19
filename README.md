@@ -24,4 +24,4 @@ A wheel of dares, as the name suggests.
 ## Run locally 
 1. Clone the repo:
 ```bash 
-git clone https://github.com
+git clone https://github.com/MFBAOHCMON/Wheel-Of-Dares
